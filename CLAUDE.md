@@ -12,9 +12,14 @@ responde um formulário inicial (3 etapas), registra refeições (dentro/fora da
 - Banco: SQLite local (dailyfit.db, criado sozinho) | PostgreSQL no Supabase em produção (driver psycopg 3)
 - Front-end: HTML + CSS + JavaScript puro (sem framework)
 - Deploy: Render, plano grátis, configurado em render.yaml. Todo push na master publica sozinho (2-3 min)
-  O plano grátis dorme após 15 min sem visitas: o UptimeRobot (do dono, 10 min) e a tarefa
-  .github/workflows/manter-acordado.yml (10 min) visitam a página inicial, que aceita GET e HEAD
-- Testes: pytest (tests/: test_api, test_saude, test_seguranca, test_robustez) — 46 testes, todos devem passar
+  O plano grátis dorme após 15 min sem visitas e o Supabase grátis PAUSA o banco após ~7 dias sem
+  uso do banco (aconteceu em dez/2026: site no ar, login com "Algo deu errado"). Por isso a tarefa
+  .github/workflows/manter-acordado.yml (10 min) visita /saude (GET/HEAD, lê a tabela usuarios;
+  503 se o banco cair, e o GitHub avisa por e-mail). O UptimeRobot (do dono) deve apontar para /saude
+  também. Uma etapa semanal da mesma tarefa reativa ela pela API (o GitHub desliga tarefas
+  agendadas após 60 dias sem commits). Banco fora do ar em qualquer rota = 503 "O banco de dados está fora do ar..." (main.py).
+  Se o Supabase pausar mesmo assim: painel do Supabase > projeto "Daily Fit App" > Restore.
+- Testes: pytest (tests/: test_api, test_saude, test_seguranca, test_robustez) — 50 testes, todos devem passar
 - IA: Claude Haiku 5.5 (SDK oficial `anthropic`) para as dicas da tela Objetivos (ia.py)
 
 ## Estrutura
@@ -103,7 +108,7 @@ iniciar.bat    roda o app no Windows com dois cliques
 ## Como rodar e testar
 pip install -r requirements.txt
 uvicorn main:app --reload        -> http://127.0.0.1:8000
-pytest                           -> esperado: 46 passed
+pytest                           -> esperado: 50 passed
 
 ## Estado atual (04/11/2026)
 - Publicado: cadastro/login com token, formulário inicial, as 4 telas depois do login refeitas a partir

@@ -1,4 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from database import get_db
@@ -37,15 +38,23 @@ def salvar_perfil(
     dados: PerfilSalvar,
     db: Session = Depends(get_db)
 ):
-    usuario = buscar_usuario(usuario_id, db)
+    for tentativa in range(2):
+        usuario = buscar_usuario(usuario_id, db)
+        perfil = usuario.perfil or PerfilModel(usuario_id=usuario_id)
 
-    perfil = usuario.perfil or PerfilModel(usuario_id=usuario_id)
+        for campo, valor in dados.model_dump().items():
+            setattr(perfil, campo, valor)
 
-    for campo, valor in dados.model_dump().items():
-        setattr(perfil, campo, valor)
-
-    db.add(perfil)
-    db.commit()
+        db.add(perfil)
+        try:
+            db.commit()
+            break
+        except IntegrityError:
+            # Dois primeiros envios ao mesmo tempo: o outro criou o perfil antes; atualiza o dele
+            db.rollback()
+            if tentativa:
+                raise
+            db.expire_all()
     db.refresh(perfil)
 
     return perfil

@@ -155,7 +155,7 @@ async function carregarPainel() {
         desenharSemana(refeicoes, meta);
         desenharObjetivo(perfil);
     } catch (erro) {
-        document.getElementById("status").lastChild.textContent = "Sem conexão";
+        document.getElementById("status").lastChild.textContent = "Indisponível";
         document.getElementById("frase").textContent = `Não foi possível carregar seus dados. ${erro.message} Recarregue a página.`;
     }
 }

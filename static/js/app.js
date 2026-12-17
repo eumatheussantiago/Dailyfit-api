@@ -4,7 +4,8 @@ const CHAVE_USUARIO = "dailyfit_usuario";
 
 // Chama a API e devolve o JSON. Em caso de erro, lança uma mensagem amigável.
 // Se o usuário estiver logado, envia o token de acesso junto.
-const AVISO_DEMORA = "O servidor está acordando (o site gratuito dorme quando ninguém usa). Pode levar até 1 minuto…";
+// Neutro de propósito: a demora pode ser o servidor acordando ou o banco demorando a responder
+const AVISO_DEMORA = "Está demorando mais que o normal (o site gratuito pode estar acordando). Pode levar até 1 minuto…";
 
 async function api(caminho, { method = "GET", body } = {}) {
     const opcoes = { method, headers: {} };
