@@ -86,7 +86,8 @@ def saude(db: Session = Depends(get_db)):
     """Confere se o banco responde. O despertador (GitHub Actions/UptimeRobot) visita esta rota:
     assim o Supabase grátis não pausa por falta de uso (ele pausa após ~7 dias sem acesso ao banco,
     mesmo com o site acordado) e, se o banco cair, a visita falha e o GitHub avisa por e-mail."""
-    db.execute(text("SELECT 1"))
+    # Lê uma tabela de verdade (não só "SELECT 1"): conta como uso do banco para o Supabase
+    db.execute(text("SELECT id FROM usuarios LIMIT 1"))
     return {"status": "ok", "banco": "ok"}
 
 
