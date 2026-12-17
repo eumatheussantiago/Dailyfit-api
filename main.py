@@ -1,12 +1,16 @@
+import logging
 from pathlib import Path
 
-from fastapi import FastAPI, Request
+from fastapi import Depends, FastAPI, Request
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
+from sqlalchemy import text
+from sqlalchemy.exc import OperationalError
+from sqlalchemy.orm import Session
 
 import models  # registra as tabelas antes de criá-las
-from database import criar_tabelas
+from database import criar_tabelas, get_db
 from routes.dicas import router as dicas_router
 from routes.pagina import router as pagina_router
 from routes.perfil import router as perfil_router
@@ -64,6 +68,26 @@ async def cabecalhos_de_seguranca(request: Request, call_next):
     # Sem isto o navegador reusa JS/CSS antigos por horas depois de um deploy (o ETag deixa a conferência barata)
     resposta.headers.setdefault("Cache-Control", "no-cache")
     return resposta
+
+
+BANCO_FORA_DO_AR = "O banco de dados está fora do ar no momento. Tente de novo em alguns minutos."
+
+
+@app.exception_handler(OperationalError)
+async def banco_fora_do_ar(request: Request, erro: OperationalError):
+    """Banco inacessível (ex.: Supabase pausado): responde 503 com uma mensagem clara, em vez de
+    um 500 em texto puro que a tela mostrava como "Algo deu errado"."""
+    logging.getLogger(__name__).error("Banco indisponível em %s: %s", request.url.path, erro.__class__.__name__)
+    return JSONResponse(status_code=503, content={"detail": BANCO_FORA_DO_AR})
+
+
+@app.api_route("/saude", methods=["GET", "HEAD"], include_in_schema=False)
+def saude(db: Session = Depends(get_db)):
+    """Confere se o banco responde. O despertador (GitHub Actions/UptimeRobot) visita esta rota:
+    assim o Supabase grátis não pausa por falta de uso (ele pausa após ~7 dias sem acesso ao banco,
+    mesmo com o site acordado) e, se o banco cair, a visita falha e o GitHub avisa por e-mail."""
+    db.execute(text("SELECT 1"))
+    return {"status": "ok", "banco": "ok"}
 
 
 app.add_middleware(GZipMiddleware, minimum_size=1000)

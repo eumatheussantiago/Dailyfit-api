@@ -99,7 +99,7 @@ No computador, o banco é um arquivo `dailyfit.db` criado automaticamente na pri
 pytest
 ```
 
-Resultado esperado: `46 passed`.
+Resultado esperado: `48 passed`.
 
 ## Deploy (site publicado)
 
@@ -147,6 +147,7 @@ postgresql://dailyfit_app.<id-do-projeto>:<senha>@aws-0-us-east-2.pooler.supabas
 |---|---|
 | `tenant/user ... not found` | O endereço do pooler está errado. Confira no Supabase em **Connect → Session pooler** e corrija a `DATABASE_URL` |
 | `password authentication failed` | A senha na `DATABASE_URL` está errada |
+| `Banco indisponível` / o site abre mas login e cadastro dizem "O banco de dados está fora do ar" | O Supabase pausou o projeto (plano grátis pausa após ~7 dias sem uso). No painel do Supabase, abra o projeto **Daily Fit App** e clique em **Restore**. Para não acontecer de novo, o despertador visita `/saude`, que usa o banco |
 | `No open ports detected` | O app não conseguiu iniciar. Veja o erro que aparece logo acima nos logs |
 
 ## Rotas da API

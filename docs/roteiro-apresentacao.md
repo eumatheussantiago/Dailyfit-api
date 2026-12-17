@@ -39,7 +39,7 @@ Tempo sugerido: **8 a 10 minutos**. Site: https://dailyfit-037t.onrender.com
 
 - **Tecnologias:** Python (FastAPI e SQLAlchemy), PostgreSQL (Supabase), HTML, CSS e JavaScript sem framework, Render, IA Claude (Anthropic).
 - **Segurança:** senha com hash (PBKDF2), login por token, cada pessoa só acessa os próprios dados, trava depois de 10 senhas erradas, senha pedida de novo para gerar código de recuperação ou apagar a conta, RLS no banco.
-- **Testes:** `pytest` com 46 testes automáticos, que rodam sem gastar com a IA.
+- **Testes:** `pytest` com 48 testes automáticos, que rodam sem gastar com a IA.
 - **O site fica no ar como?** Plano grátis do Render, mantido acordado pelo UptimeRobot (checa a cada 5 minutos e avisa se cair).
 - **Acessibilidade:** contraste conferido texto a texto, foco do teclado visível, leitor de tela.
 
