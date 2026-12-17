@@ -36,6 +36,7 @@ else:
         pool_recycle=300,
         pool_size=3,          # o plano grátis do Supabase limita as conexões
         max_overflow=2,
+        pool_timeout=10,      # pool cheio (banco lento): erro em 10 s, não 30 s
         connect_args={"connect_timeout": 10},  # Supabase fora do ar: erro em 10 s, não espera sem fim
     )
 
@@ -64,10 +65,18 @@ def criar_tabelas():
     Se o banco estiver fora do ar, avisa no log e deixa o site subir (as páginas
     abrem; a API responde erro até o banco voltar).
     """
+    global tabelas_conferidas
     try:
         _criar_tabelas()
+        tabelas_conferidas = True
     except OperationalError as erro:
         logging.getLogger(__name__).error("Banco indisponível ao iniciar; tabelas não conferidas: %s", erro.__class__.__name__)
+    return tabelas_conferidas
+
+
+# False quando o app subiu com o banco fora do ar: /saude tenta de novo quando ele voltar
+# (senão colunas novas de um deploy só seriam criadas no próximo reinício)
+tabelas_conferidas = False
 
 
 def _criar_tabelas():

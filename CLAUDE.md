@@ -19,7 +19,7 @@ responde um formulário inicial (3 etapas), registra refeições (dentro/fora da
   também. Uma etapa semanal da mesma tarefa reativa ela pela API (o GitHub desliga tarefas
   agendadas após 60 dias sem commits). Banco fora do ar em qualquer rota = 503 "O banco de dados está fora do ar..." (main.py).
   Se o Supabase pausar mesmo assim: painel do Supabase > projeto "Daily Fit App" > Restore.
-- Testes: pytest (tests/: test_api, test_saude, test_seguranca, test_robustez) — 48 testes, todos devem passar
+- Testes: pytest (tests/: test_api, test_saude, test_seguranca, test_robustez) — 50 testes, todos devem passar
 - IA: Claude Haiku 5.5 (SDK oficial `anthropic`) para as dicas da tela Objetivos (ia.py)
 
 ## Estrutura
@@ -108,7 +108,7 @@ iniciar.bat    roda o app no Windows com dois cliques
 ## Como rodar e testar
 pip install -r requirements.txt
 uvicorn main:app --reload        -> http://127.0.0.1:8000
-pytest                           -> esperado: 48 passed
+pytest                           -> esperado: 50 passed
 
 ## Estado atual (04/11/2026)
 - Publicado: cadastro/login com token, formulário inicial, as 4 telas depois do login refeitas a partir

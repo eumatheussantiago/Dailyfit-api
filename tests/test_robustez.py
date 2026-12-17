@@ -1,7 +1,9 @@
 from sqlalchemy.exc import OperationalError
+from sqlalchemy.exc import TimeoutError as PoolEsgotado
 
 import database
 from database import get_db
+import main
 from main import app
 from tests.test_api import client  # noqa: F401 (client é fixture)
 
@@ -28,6 +30,7 @@ def test_banco_fora_do_ar_responde_503_com_mensagem_clara(client):
         yield  # pragma: no cover
 
     app.dependency_overrides[get_db] = banco_fora
+    main._saude_ok_em = 0.0  # sem o cache de 30 s do teste anterior
     for resposta in (
         client.get("/saude"),
         client.post("/usuarios/login", json={"email": "ana@email.com", "senha": "segredo123"}),
@@ -35,3 +38,26 @@ def test_banco_fora_do_ar_responde_503_com_mensagem_clara(client):
         assert resposta.status_code == 503
         assert "fora do ar" in resposta.json()["detail"]
     assert client.get("/").status_code == 200  # as páginas continuam abrindo
+
+
+def test_pool_esgotado_tambem_vira_503(client):
+    # Banco lento: as 5 conexões ocupadas e a próxima espera até desistir
+    def pool_cheio():
+        raise PoolEsgotado("QueuePool limit reached")
+        yield  # pragma: no cover
+
+    app.dependency_overrides[get_db] = pool_cheio
+    main._saude_ok_em = 0.0
+    resposta = client.post("/usuarios/login", json={"email": "ana@email.com", "senha": "segredo123"})
+    assert resposta.status_code == 503
+    assert "fora do ar" in resposta.json()["detail"]
+
+
+def test_nan_no_formulario_vira_422_sem_ecoar_o_valor(client):
+    resposta = client.post(
+        "/usuarios/login",
+        content=b'{"email": "ana@email.com", "senha": NaN}',
+        headers={"Content-Type": "application/json"},
+    )
+    assert resposta.status_code == 422
+    assert all("input" not in erro for erro in resposta.json()["detail"])

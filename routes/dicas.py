@@ -181,8 +181,9 @@ def gerar_dicas(usuario_id: int, pedido: PedidoDicas, db: Session = Depends(get_
         usuario.consentimento_ia_em = agora
     reserva = DicaModel(usuario_id=usuario_id, conteudo=EM_ANDAMENTO, criado_em=agora)
     db.add_all([reserva, GeracaoIAModel(criado_em=agora)])
+    db.flush()
+    reserva_id = reserva.id  # lido ANTES do commit: depois dele, ler o id faria outra consulta e reabriria a conexão
     db.commit()  # grava a reserva e libera a conexão: a chamada à IA leva segundos
-    reserva_id = reserva.id
 
     try:
         dicas = ia.gerar_dicas(dados)
