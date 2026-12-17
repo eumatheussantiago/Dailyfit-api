@@ -186,7 +186,9 @@ async function carregarDicas(perfil) {
     try {
         desenharDicas(await api(`/usuarios/${usuario.id}/dicas`));
     } catch (erro) {
-        avisar(erro.message);
+        // Mostra a seção com o erro (antes só um aviso que sumia, e a pessoa nem via as dicas)
+        document.getElementById("dicas").hidden = false;
+        document.getElementById("dicas-estado").textContent = `Não foi possível carregar as dicas. ${erro.message}`;
     }
 }
 

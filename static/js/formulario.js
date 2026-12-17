@@ -141,7 +141,9 @@ async function carregarRespostas() {
     try {
         perfil = await buscarPerfil(usuarioLogado.id); // null só quando ainda não respondeu (404)
     } catch (erro) {
-        mostrarMensagem(mensagemFormulario, `Não foi possível carregar suas respostas (${erro.message}). Recarregue a página antes de salvar.`);
+        // Salvar o formulário vazio apagaria as respostas que já existem: trava o envio
+        formularioDieta.querySelector("button[type=submit]").disabled = true;
+        mostrarMensagem(mensagemFormulario, `Não foi possível carregar suas respostas (${erro.message}). Recarregue a página para continuar.`);
         return;
     }
     if (!perfil) return; // ainda não respondeu: formulário começa vazio

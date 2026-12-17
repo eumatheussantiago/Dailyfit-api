@@ -10,7 +10,7 @@ Tempo sugerido: **8 a 10 minutos**. Site: https://dailyfit-037t.onrender.com
 
 ## Antes de começar (no dia, 10 minutos antes)
 
-1. **Abra o site:** o plano grátis do Render dorme depois de 15 minutos sem visitas, mas o UptimeRobot visita a cada 5 minutos e o mantém acordado (99,98% no ar em 30 dias). Abra o link mesmo assim para conferir. Se demorar, aparece o aviso "O servidor está acordando…": espere até 1 minuto.
+1. **Abra o site:** o plano grátis do Render dorme depois de 15 minutos sem visitas, mas o UptimeRobot visita a cada 5 minutos e o mantém acordado (99,98% no ar em 30 dias). Abra o link mesmo assim para conferir. Se demorar, aparece o aviso "Está demorando mais que o normal…": espere até 1 minuto.
 2. **Conta de demonstração com dados:** no computador do grupo, rode o comando abaixo uma vez. A senha é digitada na hora.
    ```
    python scripts/criar_conta_demo.py https://dailyfit-037t.onrender.com demo@dailyfit.app
